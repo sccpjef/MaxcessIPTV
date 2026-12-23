@@ -3003,8 +3003,18 @@
         }
       }
 
-      // Modo HLS (.m3u8)
+      // Modo HLS (.m3u8) — Prioriza player nativo no Safari/iPhone para liberar PiP e Tela Cheia
       if (isHls || (!isMp4 && st.engine === 'av')) {
+        const isAppleDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const canNativeHls = video.canPlayType && video.canPlayType('application/vnd.apple.mpegurl') !== '';
+        if (isAppleDevice && canNativeHls && isHls) {
+          video.src = playUrl;
+          video.play().catch(() => {
+            showSlotToast(slotIdx, 'Toque em Play para iniciar.', false);
+          });
+          return;
+        }
         if (window.Hls && Hls.isSupported()) {
           st.hls = new Hls({
             enableWorker: true,
@@ -3098,10 +3108,18 @@
 
     window.toggleFullscreen = function() {
       const overlay = document.getElementById('playerOverlay');
-      if (!document.fullscreenElement) {
-        if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      const video = document.getElementById('videoEl' + activeSlot);
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+        return;
+      }
+      if (overlay.requestFullscreen) {
+        overlay.requestFullscreen().catch(() => {
+          if (video && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+      } else if (video && video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
       }
     };
 
@@ -3127,10 +3145,23 @@
 
     window.togglePiP = async function() {
       const video = document.getElementById('videoEl' + activeSlot);
+      if (!video) return;
       try {
-        if (document.pictureInPictureElement) await document.exitPictureInPicture();
-        else if (video && video.requestPictureInPicture) await video.requestPictureInPicture();
-      } catch {}
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+        } else if (video.webkitSupportsPresentationMode && typeof video.webkitSetPresentationMode === 'function') {
+          const nextMode = video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture';
+          video.webkitSetPresentationMode(nextMode);
+        } else if (video.requestPictureInPicture) {
+          await video.requestPictureInPicture();
+        } else {
+          showSlotToast(activeSlot, 'PiP indisponível neste formato no iPhone. Tente abrir no Safari.', false);
+          setTimeout(() => hideSlotToast(activeSlot), 2200);
+        }
+      } catch {
+        showSlotToast(activeSlot, 'Não foi possível ativar o PiP neste canal.', false);
+        setTimeout(() => hideSlotToast(activeSlot), 2000);
+      }
     };
 
     window.openExternalVLC = function() {
