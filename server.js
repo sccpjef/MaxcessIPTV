@@ -28,7 +28,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     app: 'MaxcessIPTV',
-    version: '2.0.0',
+    version: '2.1.0',
     proxy: true,
     timestamp: Date.now()
   });
@@ -167,17 +167,26 @@ function rewriteHlsPlaylist(content, baseUrl) {
 app.get('/api/fetch', async (req, res) => {
   const targetUrl = req.query.url;
   let activeUpstream = null;
+  let activeUpstreamRes = null;
 
   const cleanup = () => {
+    if (activeUpstreamRes) {
+      try { activeUpstreamRes.destroy(); } catch {}
+      activeUpstreamRes = null;
+    }
     if (activeUpstream) {
       try { activeUpstream.destroy(); } catch {}
+      activeUpstream = null;
     }
   };
-  req.on('close', cleanup);
+  res.on('close', () => {
+    if (!res.writableEnded) cleanup();
+  });
 
   try {
     const { upstreamReq, upstreamRes } = await requestUpstream(targetUrl, req, { timeout: 35000 });
     activeUpstream = upstreamReq;
+    activeUpstreamRes = upstreamRes;
 
     const status = upstreamRes.statusCode || 200;
     const contentType = upstreamRes.headers['content-type'] || 'text/plain; charset=utf-8';
@@ -209,17 +218,26 @@ app.get('/api/fetch', async (req, res) => {
 app.get('/api/stream', async (req, res) => {
   const targetUrl = req.query.url;
   let activeUpstream = null;
+  let activeUpstreamRes = null;
 
   const cleanup = () => {
+    if (activeUpstreamRes) {
+      try { activeUpstreamRes.destroy(); } catch {}
+      activeUpstreamRes = null;
+    }
     if (activeUpstream) {
       try { activeUpstream.destroy(); } catch {}
+      activeUpstream = null;
     }
   };
-  req.on('close', cleanup);
+  res.on('close', () => {
+    if (!res.writableEnded) cleanup();
+  });
 
   try {
     const { upstreamReq, upstreamRes, finalUrl } = await requestUpstream(targetUrl, req, { timeout: 25000 });
     activeUpstream = upstreamReq;
+    activeUpstreamRes = upstreamRes;
 
     const status = upstreamRes.statusCode || 200;
     const rawContentType = (upstreamRes.headers['content-type'] || '').toLowerCase();
