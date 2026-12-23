@@ -912,6 +912,42 @@
       box-shadow: 0 2px 10px var(--accent-glow);
     }
 
+    /* Barra de tempo (Scrubber) para Filmes e Séries */
+    .player-hud-bottom {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    .seek-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 0 2px;
+    }
+    .seek-bar-wrap.show { display: flex; }
+    .seek-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(245,247,255,0.92);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+    .seek-slider {
+      flex: 1;
+      height: 5px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .hud-vol {
       width: 72px;
       accent-color: var(--accent);
@@ -1491,6 +1527,14 @@
 
       <!-- Bottom Control Bar (Clean Native Player Chrome) -->
       <div class="player-hud-bottom">
+        <!-- Barra de tempo (exibida em Filmes e Séries) -->
+        <div class="seek-bar-wrap" id="seekBarWrap">
+          <span class="seek-time" id="seekTimeCurrent">0:00</span>
+          <input id="seekSlider" class="seek-slider" type="range" min="0" max="100" step="1" value="0" oninput="onSeekSliderInput(this.value)" onchange="onSeekSliderChange(this.value)" />
+          <span class="seek-time" id="seekTimeTotal">0:00</span>
+        </div>
+
+        <div class="player-controls-row">
         <div class="hud-group">
           <button class="player-icon-btn" style="border:none; background:transparent; width:34px; height:34px;" onclick="zapChannel(-1)" title="Canal anterior">
             <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
@@ -1535,6 +1579,7 @@
               <button class="more-menu-item" onclick="toggleMoreMenu(false); copyStreamUrl();"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar link do stream</button>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -2810,8 +2855,44 @@
         document.getElementById('iconVolOn').style.display = video.muted || video.volume === 0 ? 'none' : 'block';
         document.getElementById('iconVolOff').style.display = video.muted || video.volume === 0 ? 'block' : 'none';
         document.getElementById('volSlider').value = video.muted ? 0 : video.volume;
+        updateSeekBarUI(video, item);
       }
     }
+
+    let isDraggingSeek = false;
+
+    function updateSeekBarUI(video, item) {
+      const wrap = document.getElementById('seekBarWrap');
+      if (!wrap) return;
+      const isVod = item && item.type !== 'live';
+      const hasDuration = video && isFinite(video.duration) && video.duration > 0;
+      wrap.classList.toggle('show', Boolean(isVod));
+      if (!isVod) return;
+      const cur = video ? (video.currentTime || 0) : 0;
+      const dur = hasDuration ? video.duration : 0;
+      const slider = document.getElementById('seekSlider');
+      if (!isDraggingSeek && slider) {
+        slider.max = dur > 0 ? Math.floor(dur) : 100;
+        slider.value = dur > 0 ? Math.floor(cur) : 0;
+      }
+      document.getElementById('seekTimeCurrent').textContent = formatTimeSec(cur);
+      document.getElementById('seekTimeTotal').textContent = dur > 0 ? formatTimeSec(dur) : '--:--';
+    }
+
+    window.onSeekSliderInput = function(val) {
+      isDraggingSeek = true;
+      document.getElementById('seekTimeCurrent').textContent = formatTimeSec(Number(val));
+      pokeHud();
+    };
+
+    window.onSeekSliderChange = function(val) {
+      const video = document.getElementById('videoEl' + activeSlot);
+      if (video && isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = Math.max(0, Math.min(video.duration, Number(val)));
+      }
+      isDraggingSeek = false;
+      pokeHud();
+    };
 
     function openPlayer(item, contextList = [], index = -1) {
       document.getElementById('playerOverlay').classList.add('open');
@@ -2955,6 +3036,9 @@
       };
       video.ontimeupdate = () => {
         if (!st.item || st.item.type === 'live') return;
+        if (slotIdx === activeSlot) {
+          updateSeekBarUI(video, st.item);
+        }
         const now = Date.now();
         if (now - st.lastSavedAt >= 4000) {
           st.lastSavedAt = now;

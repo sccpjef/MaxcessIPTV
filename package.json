@@ -1,6 +1,6 @@
 {
   "name": "maxcess-iptv-site",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "MaxcessIPTV - Web App completo com Proxy CORS e Streaming HLS/MPEG-TS",
   "main": "server.js",
   "scripts": {
