@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#07080F" />
   <title>MaxcessIPTV — Streaming Web Player</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MaxcessIPTV" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -54,6 +60,27 @@
       pointer-events: none;
       z-index: 0;
     }
+
+
+    .ui-ico {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      vertical-align: middle;
+      display: inline-block;
+    }
+    .ui-ico-lg { width: 28px; height: 28px; stroke-width: 1.6; }
+    .ui-ico-sm { width: 13px; height: 13px; }
+    .stat-lbl { display: flex; align-items: center; gap: 6px; }
+    .section-title { display: flex; align-items: center; gap: 8px; }
+    .setting-title { display: flex; align-items: center; gap: 8px; }
+    .fav-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .fav-btn.active svg { fill: currentColor; }
 
     /* Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1144,6 +1171,39 @@
       .hud-vol { display: none; }
     }
 
+    /* Continuar assistindo: barra de progresso */
+    .prog-bar-wrap {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .prog-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .continue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .continue-card:hover {
+      background: var(--bg-card-hover);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      transform: translateY(-2px);
+    }
+    .continue-meta { min-width: 0; flex: 1; }
+    .continue-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     /* Load more button */
     .load-more-wrap { display: flex; justify-content: center; margin-top: 20px; }
 
@@ -1223,13 +1283,13 @@
       </div>
 
       <nav class="nav-list">
-        <button class="nav-item active" data-view="home">🏠 Início</button>
-        <button class="nav-item" data-view="live">📺 TV ao Vivo <span class="nav-badge" id="cntLive">0</span></button>
-        <button class="nav-item" data-view="movies">🎬 Filmes <span class="nav-badge" id="cntMovies">0</span></button>
-        <button class="nav-item" data-view="series">🍿 Séries <span class="nav-badge" id="cntSeries">0</span></button>
-        <button class="nav-item" data-view="favorites">❤️ Favoritos <span class="nav-badge" id="cntFav">0</span></button>
-        <button class="nav-item" data-view="playlists">📂 Minhas Listas <span class="nav-badge" id="cntLists">0</span></button>
-        <button class="nav-item" data-view="settings">⚙️ Configurações</button>
+        <button class="nav-item active" data-view="home"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Início</button>
+        <button class="nav-item" data-view="live"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> TV ao Vivo <span class="nav-badge" id="cntLive">0</span></button>
+        <button class="nav-item" data-view="movies"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg> Filmes <span class="nav-badge" id="cntMovies">0</span></button>
+        <button class="nav-item" data-view="series"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Séries <span class="nav-badge" id="cntSeries">0</span></button>
+        <button class="nav-item" data-view="favorites"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> Favoritos <span class="nav-badge" id="cntFav">0</span></button>
+        <button class="nav-item" data-view="playlists"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Minhas Listas <span class="nav-badge" id="cntLists">0</span></button>
+        <button class="nav-item" data-view="settings"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Configurações</button>
       </nav>
 
       <div class="active-playlist-box">
@@ -1245,13 +1305,14 @@
       <header class="topbar">
         <div class="topbar-title" id="viewTitle">Início</div>
         <div class="search-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
           <input id="searchInput" class="search-input" type="search" placeholder="Buscar canal, filme ou série..." oninput="handleSearch(this.value)" />
         </div>
         <button id="proxyPill" class="proxy-pill offline" onclick="switchView('settings')" title="Status do Proxy CORS/Stream">
           <span id="topDot" class="status-dot"></span>
           <span id="topProxyLabel" class="hide-sm">Verificando...</span>
         </button>
+        <button id="btnInstallPwa" class="btn-ghost" style="display:none; padding:8px 12px; font-size:12.5px;" onclick="installPwaApp()">Instalar App</button>
         <button class="btn-primary" onclick="openAddModal()">+ Lista</button>
       </header>
 
@@ -1261,12 +1322,12 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav">
-    <button class="mob-btn active" data-view="home"><span>🏠</span>Início</button>
-    <button class="mob-btn" data-view="live"><span>📺</span>TV</button>
-    <button class="mob-btn" data-view="movies"><span>🎬</span>Filmes</button>
-    <button class="mob-btn" data-view="series"><span>🍿</span>Séries</button>
-    <button class="mob-btn" data-view="playlists"><span>📂</span>Listas</button>
-    <button class="mob-btn" data-view="settings"><span>⚙️</span>Config</button>
+    <button class="mob-btn active" data-view="home"><span><svg class="ui-ico" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Início</button>
+    <button class="mob-btn" data-view="live"><span><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></span>TV</button>
+    <button class="mob-btn" data-view="movies"><span><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg></span>Filmes</button>
+    <button class="mob-btn" data-view="series"><span><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>Séries</button>
+    <button class="mob-btn" data-view="playlists"><span><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>Listas</button>
+    <button class="mob-btn" data-view="settings"><span><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Config</button>
   </nav>
 
   <!-- Modal: Adicionar Lista -->
@@ -1331,7 +1392,7 @@
         <!-- Tab: Arquivo -->
         <div id="panelFile" style="display:none; flex-direction:column; gap:14px;">
           <div class="dropzone" onclick="document.getElementById('inpFile').click()">
-            <div style="font-size:28px; margin-bottom:6px;">📄</div>
+            <div style="color:var(--accent); margin-bottom:8px;"><svg class="ui-ico ui-ico-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
             <div style="font-weight:700; font-size:14px;" id="fileLabel">Clique para selecionar arquivo .m3u ou .m3u8</div>
             <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Processamento 100% local e imediato</div>
             <input id="inpFile" type="file" accept=".m3u,.m3u8,.txt" style="display:none;" onchange="handleFilePick(this)" />
@@ -1344,7 +1405,7 @@
         </div>
 
         <div id="modalProxyNote" class="alert-box info show">
-          ✅ <strong>Proxy do servidor ativo:</strong> Suas listas <code>http://</code> e <code>https://</code> serão carregadas sem bloqueio de CORS.
+          <strong>Proxy do servidor ativo:</strong> Suas listas <code>http://</code> e <code>https://</code> serão carregadas sem bloqueio de CORS.
         </div>
         <div id="modalFeedback" class="alert-box"></div>
       </div>
@@ -1371,13 +1432,13 @@
         <div class="screen-slot active-slot" id="slot0" onclick="focusSlot(0)">
           <video id="videoEl0" playsinline></video>
           <div class="slot-badge" id="slotBadge0">TELA 1</div>
-          <button class="slot-close-btn" onclick="event.stopPropagation(); disableDualScreen(1);" title="Manter apenas Tela 1">✕</button>
+          <button class="slot-close-btn" onclick="event.stopPropagation(); disableDualScreen(1);" title="Manter apenas Tela 1"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           <div class="player-status-toast" id="slotToast0">
             <div class="spinner" id="slotSpinner0"></div>
             <span id="slotToastText0">Conectando...</span>
           </div>
           <div class="slot-empty" id="slotEmpty0">
-            <div style="font-size:28px;">📺</div>
+            <div style="color:var(--text-muted);"><svg class="ui-ico ui-ico-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></div>
             <div style="font-weight:700; color:#fff;">Tela 1 vazia</div>
             <button class="hud-pill active" onclick="event.stopPropagation(); toggleChannelDrawer(true, 0);">Escolher canal</button>
           </div>
@@ -1387,13 +1448,13 @@
         <div class="screen-slot" id="slot1" onclick="focusSlot(1)" style="display:none;">
           <video id="videoEl1" playsinline></video>
           <div class="slot-badge" id="slotBadge1">TELA 2</div>
-          <button class="slot-close-btn" onclick="event.stopPropagation(); disableDualScreen(0);" title="Fechar Tela 2">✕</button>
+          <button class="slot-close-btn" onclick="event.stopPropagation(); disableDualScreen(0);" title="Fechar Tela 2"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
           <div class="player-status-toast" id="slotToast1">
             <div class="spinner" id="slotSpinner1"></div>
             <span id="slotToastText1">Conectando...</span>
           </div>
           <div class="slot-empty show" id="slotEmpty1">
-            <div style="font-size:28px;">📺</div>
+            <div style="color:var(--text-muted);"><svg class="ui-ico ui-ico-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg></div>
             <div style="font-weight:700; color:#fff;">Selecione o 2º canal</div>
             <div style="font-size:12px;">Use o painel de canais ao lado para assistir 2 ao mesmo tempo</div>
             <button class="hud-pill active" onclick="event.stopPropagation(); toggleChannelDrawer(true, 1);">Abrir lista de canais</button>
@@ -1459,11 +1520,11 @@
               <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
             </button>
             <div class="more-menu" id="moreMenu">
-              <button class="more-menu-item" onclick="toggleMoreMenu(false); retryAlternateFormat();">🔄 Trocar formato (.m3u8 / .ts)</button>
-              <button class="more-menu-item" onclick="toggleMoreMenu(false); toggleAspect();">📐 Proporção de tela</button>
-              <button class="more-menu-item" onclick="toggleMoreMenu(false); togglePiP();">🪟 Picture-in-Picture</button>
-              <button class="more-menu-item" onclick="toggleMoreMenu(false); openExternalVLC();">🟠 Abrir no VLC App</button>
-              <button class="more-menu-item" onclick="toggleMoreMenu(false); copyStreamUrl();">📋 Copiar link do stream</button>
+              <button class="more-menu-item" onclick="toggleMoreMenu(false); retryAlternateFormat();"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Trocar formato (.m3u8 / .ts)</button>
+              <button class="more-menu-item" onclick="toggleMoreMenu(false); toggleAspect();"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg> Proporção de tela</button>
+              <button class="more-menu-item" onclick="toggleMoreMenu(false); togglePiP();"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="6" rx="1"/></svg> Picture-in-Picture</button>
+              <button class="more-menu-item" onclick="toggleMoreMenu(false); openExternalVLC();"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Abrir no VLC App</button>
+              <button class="more-menu-item" onclick="toggleMoreMenu(false); copyStreamUrl();"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar link do stream</button>
             </div>
           </div>
         </div>
@@ -1474,7 +1535,7 @@
     <aside class="player-drawer" id="playerDrawer">
       <div class="drawer-head">
         <div class="drawer-title">Canais e Grupos</div>
-        <button class="player-icon-btn" style="width:32px; height:32px;" onclick="toggleChannelDrawer(false)" title="Fechar painel">✕</button>
+        <button class="player-icon-btn" style="width:32px; height:32px;" onclick="toggleChannelDrawer(false)" title="Fechar painel"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div class="drawer-target-bar">
         <span>Abrir em:</span>
@@ -1482,7 +1543,7 @@
         <button class="hud-pill" id="btnTarget1" onclick="focusSlot(1)">Tela 2</button>
       </div>
       <div class="drawer-search-wrap">
-        <span class="drawer-search-ico">🔍</span>
+        <span class="drawer-search-ico"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
         <input id="drawerSearchInput" class="drawer-search" type="search" placeholder="Pesquisar canal ou grupo..." oninput="handleDrawerSearch(this.value)" />
       </div>
       <div class="drawer-cats" id="drawerCats"></div>
@@ -1513,6 +1574,10 @@
     let activeData = { live: [], movies: [], series: [] };
     let favorites = JSON.parse(localStorage.getItem('maxcess_favs') || '[]');
     let recents = JSON.parse(localStorage.getItem('maxcess_recents') || '[]');
+    let watchProgress = {};
+    try { watchProgress = JSON.parse(localStorage.getItem('maxcess_progress') || '{}'); } catch { watchProgress = {}; }
+    let deferredInstallPrompt = null;
+    const MAX_LIVE_RETRIES = 3;
 
     let currentView = 'home';
     let currentCategory = 'ALL';
@@ -1533,8 +1598,8 @@
     let activeEngine = settings.engine;
 
     const slots = [
-      { id: 0, item: null, contextList: [], index: -1, hls: null, mpegts: null, engine: settings.engine, forcedAltExt: null },
-      { id: 1, item: null, contextList: [], index: -1, hls: null, mpegts: null, engine: settings.engine, forcedAltExt: null }
+      { id: 0, item: null, contextList: [], index: -1, hls: null, mpegts: null, engine: settings.engine, forcedAltExt: null, retries: 0, retryTimer: null, lastSavedAt: 0, resumeApplied: false },
+      { id: 1, item: null, contextList: [], index: -1, hls: null, mpegts: null, engine: settings.engine, forcedAltExt: null, retries: 0, retryTimer: null, lastSavedAt: 0, resumeApplied: false }
     ];
 
     // Lista Demo funcional com streams públicos HLS/MP4
@@ -1664,7 +1729,7 @@
         topLabel.textContent = 'Proxy Ativo';
         pill.className = 'proxy-pill online';
         note.className = 'alert-box success show';
-        note.innerHTML = '✅ <strong>Servidor Proxy conectado:</strong> Login Xtream, Links M3U e canais <code>http://</code> rodam sem bloqueio de CORS.';
+        note.innerHTML = '<strong>Servidor Proxy conectado:</strong> Login Xtream, Links M3U e canais <code>http://</code> rodam sem bloqueio de CORS.';
       } else {
         sideDot.classList.remove('online');
         topDot.classList.remove('online');
@@ -1672,7 +1737,7 @@
         topLabel.textContent = 'Proxy Offline';
         pill.className = 'proxy-pill offline';
         note.className = 'alert-box warn show';
-        note.innerHTML = '⚠️ <strong>Servidor Proxy não detectado:</strong> Rode <code>npm start</code> ou configure a URL do seu servidor em Configurações para usar login Xtream e links <code>http://</code>.';
+        note.innerHTML = '<strong>Servidor Proxy não detectado:</strong> Rode <code>npm start</code> ou configure a URL do seu servidor em Configurações para usar login Xtream e links <code>http://</code>.';
       }
     }
 
@@ -1923,7 +1988,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         pickedFileText = String(reader.result || '');
-        document.getElementById('fileLabel').textContent = `✅ ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        document.getElementById('fileLabel').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
       };
       reader.readAsText(file);
     }
@@ -1963,7 +2028,7 @@
           }
 
           const result = await loadXtreamPlaylist(server, user, pass, liveExt, (step) => {
-            setFeedback('info', `⏳ ${step}`);
+            setFeedback('info', `${step}`);
           });
 
           parsedData = result.data;
@@ -1976,7 +2041,7 @@
         } else if (addTab === 'm3u') {
           const url = document.getElementById('inpM3uUrl').value.trim();
           if (!url) throw new Error('Cole o link M3U / M3U8.');
-          setFeedback('info', '⏳ Baixando lista M3U pelo servidor...');
+          setFeedback('info', 'Baixando lista M3U pelo servidor...');
           const res = await proxiedFetch(url);
           const text = await res.text();
           if (!text.includes('#EXTM3U') && !text.includes('#EXTINF')) {
@@ -2019,7 +2084,7 @@
         await refreshPlaylistsList();
         await selectPlaylist(newRecord.id);
 
-        setFeedback('success', `✅ Lista importada! ${parsedData.live.length} canais, ${parsedData.movies.length} filmes e ${parsedData.series.length} séries.`);
+        setFeedback('success', `Lista importada! ${parsedData.live.length} canais, ${parsedData.movies.length} filmes e ${parsedData.series.length} séries.`);
         setTimeout(() => {
           closeAddModal();
           switchView(parsedData.live.length > 0 ? 'live' : 'movies');
@@ -2172,6 +2237,53 @@
       localStorage.setItem('maxcess_recents', JSON.stringify(recents));
     }
 
+    function formatTimeSec(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+    }
+
+    function saveWatchProgress(item, currentTime, duration) {
+      if (!item || item.type === 'live') return;
+      if (!duration || !isFinite(duration) || duration < 30) return;
+      const pct = currentTime / duration;
+      if (pct >= 0.96) {
+        delete watchProgress[item.id];
+      } else if (currentTime >= 10) {
+        watchProgress[item.id] = {
+          item: {
+            id: item.id,
+            name: item.name,
+            group: item.group,
+            logo: item.logo,
+            url: item.url,
+            type: item.type
+          },
+          time: Math.floor(currentTime),
+          duration: Math.floor(duration),
+          updatedAt: Date.now()
+        };
+      }
+      try { localStorage.setItem('maxcess_progress', JSON.stringify(watchProgress)); } catch {}
+    }
+
+    function getContinueList() {
+      return Object.values(watchProgress)
+        .filter((e) => e && e.item && e.time >= 10 && e.duration > 0)
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+        .slice(0, 12);
+    }
+
+    window.removeContinueItem = function(itemId, ev) {
+      if (ev) ev.stopPropagation();
+      delete watchProgress[itemId];
+      try { localStorage.setItem('maxcess_progress', JSON.stringify(watchProgress)); } catch {}
+      renderView();
+    };
+
     function filterItems(list) {
       let out = list;
       if (currentCategory !== 'ALL') {
@@ -2228,7 +2340,7 @@
             <div class="ch-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
             <div class="ch-cat">${escapeHtml(item.group || 'TV ao Vivo')}</div>
           </div>
-          <button class="fav-btn ${favActive}" onclick="toggleFavById('${listKey}', ${idx}, event)" title="Favoritar">♥</button>
+          <button class="fav-btn ${favActive}" onclick="toggleFavById('${listKey}', ${idx}, event)" title="Favoritar"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
         </div>
       `;
     }
@@ -2284,31 +2396,57 @@
             </div>
             <div class="hero-actions">
               <button class="btn-primary" onclick="openAddModal()">+ Adicionar Minha Lista</button>
-              <button class="btn-ghost" onclick="switchView('live')">📺 Assistir TV</button>
+              <button class="btn-ghost" onclick="switchView('live')"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> Assistir TV</button>
             </div>
           </div>
 
           <div class="stats-grid">
             <div class="stat-card" onclick="switchView('live')">
-              <div class="stat-lbl">📺 TV ao Vivo</div>
+              <div class="stat-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg> TV ao Vivo</div>
               <div class="stat-num">${activeData.live.length}</div>
             </div>
             <div class="stat-card" onclick="switchView('movies')">
-              <div class="stat-lbl">🎬 Filmes (VOD)</div>
+              <div class="stat-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg> Filmes (VOD)</div>
               <div class="stat-num">${activeData.movies.length}</div>
             </div>
             <div class="stat-card" onclick="switchView('series')">
-              <div class="stat-lbl">🍿 Séries</div>
+              <div class="stat-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Séries</div>
               <div class="stat-num">${activeData.series.length}</div>
             </div>
             <div class="stat-card" onclick="switchView('favorites')">
-              <div class="stat-lbl">❤️ Favoritos</div>
+              <div class="stat-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> Favoritos</div>
               <div class="stat-num">${favorites.length}</div>
             </div>
           </div>
 
+          ${(() => {
+            const cont = getContinueList();
+            if (!cont.length) return '';
+            renderContexts.continueWatching = cont.map(c => c.item);
+            return `
+              <div class="section-head"><div class="section-title"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg> Continuar assistindo</div></div>
+              <div class="channels-grid">
+                ${cont.map((c, i) => {
+                  const pct = Math.min(100, Math.round((c.time / c.duration) * 100));
+                  const init = (c.item.name || '?').trim().charAt(0).toUpperCase();
+                  return `
+                    <div class="continue-card" onclick="playFromContext('continueWatching', ${i})">
+                      <div class="ch-logo">${c.item.logo ? `<img src="${escapeHtml(c.item.logo)}" loading="lazy" onerror="this.remove()" />` : escapeHtml(init)}</div>
+                      <div class="continue-meta">
+                        <div class="ch-name" title="${escapeHtml(c.item.name)}">${escapeHtml(c.item.name)}</div>
+                        <div class="continue-sub">${formatTimeSec(c.time)} de ${formatTimeSec(c.duration)} (${pct}%)</div>
+                        <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+                      </div>
+                      <button class="fav-btn" onclick="removeContinueItem('${escapeHtml(c.item.id)}', event)" title="Remover"><svg class="ui-ico ui-ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          })()}
+
           ${recents.length > 0 ? `
-            <div class="section-head"><div class="section-title">⏱ Assistidos recentemente</div></div>
+            <div class="section-head"><div class="section-title"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Assistidos recentemente</div></div>
             <div class="channels-grid">
               ${recents.slice(0, 8).map((item, i) => renderChannelCard(item, i, 'recents')).join('')}
             </div>
@@ -2316,7 +2454,7 @@
 
           ${activeData.live.length > 0 ? `
             <div class="section-head">
-              <div class="section-title">📡 Canais em destaque</div>
+              <div class="section-title"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg> Canais em destaque</div>
               <button class="btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="switchView('live')">Ver todos</button>
             </div>
             <div class="channels-grid">
@@ -2384,7 +2522,7 @@
       if (currentView === 'favorites') {
         renderContexts.favs = favorites;
         if (favorites.length === 0) {
-          container.innerHTML = `<div class="empty-box"><h3>Sem favoritos ainda</h3><p style="color:var(--text-secondary); margin-top:8px;">Clique no coração (♥) em qualquer canal para fixá-lo aqui.</p></div>`;
+          container.innerHTML = `<div class="empty-box"><h3>Sem favoritos ainda</h3><p style="color:var(--text-secondary); margin-top:8px;">Clique no ícone de favorito em qualquer canal para fixá-lo aqui.</p></div>`;
           return;
         }
         container.innerHTML = `<div class="channels-grid">${favorites.map((item, i) => renderChannelCard(item, i, 'favs')).join('')}</div>`;
@@ -2415,11 +2553,11 @@
                     ${isActive ? `<span class="proxy-pill online" style="padding:4px 10px;">Ativa</span>` : ''}
                   </div>
                   <div style="font-size:12.5px; color:var(--text-secondary);">
-                    📺 ${pl.counts?.live || 0} canais • 🎬 ${pl.counts?.movies || 0} filmes • 🍿 ${pl.counts?.series || 0} séries
+                    ${pl.counts?.live || 0} canais • ${pl.counts?.movies || 0} filmes • ${pl.counts?.series || 0} séries
                   </div>
                   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
                     ${!isActive ? `<button class="btn-primary" style="padding:7px 13px; font-size:12.5px;" onclick="selectPlaylist('${pl.id}')">Usar Lista</button>` : ''}
-                    ${(pl.type === 'xtream' || pl.type === 'm3u') ? `<button class="btn-ghost" style="padding:7px 12px; font-size:12.5px;" onclick="reloadPlaylist('${pl.id}')">🔄 Atualizar</button>` : ''}
+                    ${(pl.type === 'xtream' || pl.type === 'm3u') ? `<button class="btn-ghost" style="padding:7px 12px; font-size:12.5px;" onclick="reloadPlaylist('${pl.id}')"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Atualizar</button>` : ''}
                     ${pl.type !== 'demo' ? `<button class="btn-danger" onclick="deletePlaylist('${pl.id}')">Excluir</button>` : ''}
                   </div>
                 </div>
@@ -2442,7 +2580,7 @@
         container.innerHTML = `
           <div class="settings-grid">
             <div class="setting-card">
-              <div class="setting-title">🌐 Servidor Proxy (Anti-CORS & HTTP)</div>
+              <div class="setting-title"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Servidor Proxy (Anti-CORS & HTTP)</div>
               <div class="setting-desc">
                 Status atual: <strong style="color:${proxyOnline ? 'var(--success)' : 'var(--warning)'}">${proxyOnline ? 'ONLINE — Tudo liberado' : 'OFFLINE'}</strong>.<br/>
                 Deixe em branco quando o site estiver rodando pelo <code>server.js</code> (mesmo domínio). Se hospedar o backend separado, cole a URL abaixo.
@@ -2459,7 +2597,7 @@
             </div>
 
             <div class="setting-card">
-              <div class="setting-title">🎬 Motor de Reprodução Padrão</div>
+              <div class="setting-title"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg> Motor de Reprodução Padrão</div>
               <div class="setting-desc">
                 Escolha o player inicial. Você também pode alternar ao vivo dentro da tela do vídeo.
               </div>
@@ -2470,7 +2608,7 @@
             </div>
 
             <div class="setting-card">
-              <div class="setting-title">🎨 Cor de Destaque do MaxcessIPTV</div>
+              <div class="setting-title"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg> Cor de Destaque do MaxcessIPTV</div>
               <div class="setting-desc">Personalize o brilho e os botões do aplicativo.</div>
               <div class="swatch-row">
                 ${themes.map(t => `
@@ -2564,7 +2702,7 @@
                   <div style="font-weight:700; font-size:13.5px;">${escapeHtml(ep.name)}</div>
                   <div style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(ep.group)}</div>
                 </div>
-                <span style="color:var(--accent); font-weight:800;">▶ Assistir</span>
+                <span style="color:var(--accent); font-weight:800;"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg> Assistir</span>
               </div>
             `).join('')}
           </div>
@@ -2606,6 +2744,10 @@
 
     function destroySlotEngines(slotIdx) {
       const st = slots[slotIdx];
+      if (st.retryTimer) {
+        clearTimeout(st.retryTimer);
+        st.retryTimer = null;
+      }
       const video = document.getElementById('videoEl' + slotIdx);
       if (st.hls) {
         try { st.hls.destroy(); } catch {}
@@ -2677,6 +2819,9 @@
       st.index = index >= 0 ? index : st.contextList.findIndex(x => x.id === item.id);
       st.forcedAltExt = null;
       st.engine = st.engine || settings.engine;
+      st.retries = 0;
+      st.resumeApplied = false;
+      st.lastSavedAt = 0;
 
       addRecent(item);
       updatePlayerHeader();
@@ -2772,15 +2917,61 @@
 
       showSlotToast(slotIdx, 'Conectando ao stream...', true);
 
+      const scheduleLiveReconnect = (reasonMsg) => {
+        if (!st.item || st.item.type !== 'live') {
+          showSlotToast(slotIdx, reasonMsg || 'Falha ao reproduzir. Abra o menu (⋮) para trocar formato ou motor.', false);
+          return;
+        }
+        if (st.retries < MAX_LIVE_RETRIES) {
+          st.retries += 1;
+          const waitMs = 1500 * st.retries;
+          showSlotToast(slotIdx, `Sinal oscilou. Reconectando (${st.retries}/${MAX_LIVE_RETRIES})...`, true);
+          st.retryTimer = setTimeout(() => {
+            if (st.item) startSlotPlayback(slotIdx);
+          }, waitMs);
+        } else {
+          showSlotToast(slotIdx, 'Canal indisponível após 3 tentativas. Use o menu (⋮) para trocar formato ou motor.', false);
+        }
+      };
+
+      video.onloadedmetadata = () => {
+        if (!st.resumeApplied && st.item && st.item.type !== 'live') {
+          const saved = watchProgress[st.item.id];
+          if (saved && saved.time >= 10 && video.duration && saved.time < video.duration - 20) {
+            try { video.currentTime = saved.time; } catch {}
+            showSlotToast(slotIdx, `Retomando de ${formatTimeSec(saved.time)}`, false);
+            setTimeout(() => hideSlotToast(slotIdx), 2200);
+          }
+          st.resumeApplied = true;
+        }
+      };
+      video.ontimeupdate = () => {
+        if (!st.item || st.item.type === 'live') return;
+        const now = Date.now();
+        if (now - st.lastSavedAt >= 4000) {
+          st.lastSavedAt = now;
+          saveWatchProgress(st.item, video.currentTime, video.duration);
+        }
+      };
+      video.onended = () => {
+        if (st.item && st.item.type !== 'live') {
+          delete watchProgress[st.item.id];
+          try { localStorage.setItem('maxcess_progress', JSON.stringify(watchProgress)); } catch {}
+        }
+      };
       video.onplaying = () => {
+        st.retries = 0;
         hideSlotToast(slotIdx);
         updatePlayerHeader();
       };
-      video.onpause = () => updatePlayerHeader();
-      video.onwaiting = () => showSlotToast(slotIdx, 'Carregando buffer...', true);
-      video.onerror = () => {
-        showSlotToast(slotIdx, 'Falha ao reproduzir. Abra o menu (⋮) para trocar formato ou motor.', false);
+      video.onpause = () => {
+        if (st.item && st.item.type !== 'live') {
+          saveWatchProgress(st.item, video.currentTime, video.duration);
+        }
+        updatePlayerHeader();
       };
+      video.onwaiting = () => showSlotToast(slotIdx, 'Carregando buffer...', true);
+      video.onerror = () => scheduleLiveReconnect('Falha ao reproduzir. Abra o menu (⋮) para trocar formato ou motor.');
 
       // Modo VLC Engine (MPEG-TS)
       if ((st.engine === 'vlc' && !isMp4 && !isHls) || isTs) {
@@ -2797,7 +2988,7 @@
           st.mpegts.attachMediaElement(video);
           st.mpegts.load();
           st.mpegts.on(mpegts.Events.ERROR, () => {
-            showSlotToast(slotIdx, 'Erro no VLC Engine (.ts). Tente trocar o formato no menu (⋮).', false);
+            scheduleLiveReconnect('Erro no VLC Engine (.ts). Tente trocar o formato no menu (⋮).');
           });
           video.play().catch(() => {});
           return;
@@ -2821,7 +3012,7 @@
           st.hls.on(Hls.Events.ERROR, (_, data) => {
             if (data.fatal) {
               if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-                showSlotToast(slotIdx, 'Erro de rede no canal. Tente trocar o formato no menu (⋮).', false);
+                scheduleLiveReconnect('Erro de rede no canal. Tente trocar o formato no menu (⋮).');
               } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
                 st.hls.recoverMediaError();
               } else {
@@ -2929,7 +3120,7 @@
       const rawUrl = st.forcedAltExt || st.item.url;
       try {
         await navigator.clipboard.writeText(rawUrl);
-        showSlotToast(activeSlot, '✅ Link do stream copiado!', false);
+        showSlotToast(activeSlot, 'Link do stream copiado!', false);
         setTimeout(() => hideSlotToast(activeSlot), 1600);
       } catch {
         prompt('Link do stream:', rawUrl);
@@ -3078,6 +3269,36 @@
         closeAddModal();
         closeSeriesModal();
       }
+    });
+
+    // ============================
+    // 10. PWA (INSTALÁVEL)
+    // ============================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    window.installPwaApp = async function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch {}
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) btn.style.display = 'none';
+    };
+
+    window.addEventListener('appinstalled', () => {
+      const btn = document.getElementById('btnInstallPwa');
+      if (btn) btn.style.display = 'none';
     });
 
     (async function init() {

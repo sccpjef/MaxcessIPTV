@@ -1,0 +1,20 @@
+{
+  "name": "MaxcessIPTV",
+  "short_name": "MaxcessIPTV",
+  "description": "Player IPTV web com suporte a Xtream Codes, M3U, 2 telas simultâneas e AVPlayer / VLC Engine.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07080F",
+  "theme_color": "#07080F",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
